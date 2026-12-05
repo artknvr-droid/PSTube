@@ -7,43 +7,68 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <header>
+        <div class="logo">▶ PSTube</div>
+        <a href="index.html" style="color:white">🏠 Home</a>
+    </header>
 
-<header>
-    <div class="logo">▶ PSTube</div>
-    <a href="index.html" style="color:white">🏠 Home</a>
-</header>
+    <main style="margin:30px auto; max-width:800px">
+        <div style="text-align:center; background:#202020; padding:35px; border-radius:15px">
+            <img
+                src="https://placehold.co/120x120/333/fff?text=USER"
+                alt="User profile picture"
+                style="width:120px; height:120px; border-radius:50%">
 
-<main style="margin:30px auto;max-width:800px">
+            <h1 id="username">PSTube User</h1>
 
-    <div style="text-align:center;background:#202020;padding:35px;border-radius:15px">
+            <p style="color:#aaa; margin-top:10px">
+                Welcome to my PSTube channel!
+            </p>
 
-        <img
-            src="https://placehold.co/120x120/333/fff?text=USER"
-            style="width:120px;height:120px;border-radius:50%">
+            <p style="margin-top:20px">
+                🎬 Videos: <span id="videoCount">0</span>
+            </p>
 
-        <h1 id="username">PSTube User</h1>
+            <p style="margin-top:10px">
+                👥 Subscribers: 0
+            </p>
+        </div>
 
-        <p style="color:#aaa;margin-top:10px">
-            Welcome to my PSTube channel!
-        </p>
+        <h2 style="margin-top:30px">My Videos</h2>
+        <div id="profileVideoList" class="videos" style="margin-top:15px"></div>
+    </main>
 
-        <p style="margin-top:20px">
-            🎬 Videos: 0
-        </p>
+    <script>
+        const videos = JSON.parse(localStorage.getItem("pstubeVideos") || "[]");
+        const videoList = document.getElementById("profileVideoList");
 
-        <p style="margin-top:10px">
-            👥 Subscribers: 0
-        </p>
+        document.getElementById("videoCount").textContent = videos.length;
 
-    </div>
+        if (videos.length === 0) {
+            const emptyMessage = document.createElement("p");
+            emptyMessage.textContent = "No videos added yet.";
+            emptyMessage.style.color = "#aaa";
+            emptyMessage.style.marginTop = "15px";
+            videoList.appendChild(emptyMessage);
+        } else {
+            videos.forEach(function (video) {
+                const card = document.createElement("a");
+                card.className = "video";
+                card.href = `watch.html?v=${encodeURIComponent(video.videoId)}&title=${encodeURIComponent(video.title)}`;
+                card.style.color = "white";
+                card.style.textDecoration = "none";
 
-    <h2 style="margin-top:30px">My Videos</h2>
+                const thumbnail = document.createElement("img");
+                thumbnail.src = `https://img.youtube.com/vi/${encodeURIComponent(video.videoId)}/hqdefault.jpg`;
+                thumbnail.alt = `Thumbnail for ${video.title}`;
 
-    <p style="color:#aaa;margin-top:15px">
-        No videos uploaded yet.
-    </p>
+                const heading = document.createElement("h3");
+                heading.textContent = video.title;
 
-</main>
-
+                card.append(thumbnail, heading);
+                videoList.appendChild(card);
+            });
+        }
+    </script>
 </body>
 </html>
