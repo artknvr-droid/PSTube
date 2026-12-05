@@ -7,62 +7,79 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <header>
+        <div class="logo">▶ PSTube Studio</div>
+        <a href="index.html" style="color:white">🏠 Home</a>
+    </header>
 
-<header>
-    <div class="logo">▶ PSTube Studio</div>
-    <a href="index.html" style="color:white">🏠 Home</a>
-</header>
+    <main style="max-width:900px">
+        <h1>Creator Dashboard</h1>
+        <p style="color:#aaa; margin-top:10px">
+            Welcome to PSTube Studio!
+        </p>
 
-<main style="margin-left:220px;max-width:900px">
+        <div class="videos" style="margin-top:30px">
+            <div class="video" style="padding:20px">
+                <h2>🎬 Videos</h2>
+                <h1 id="videoCount">0</h1>
+                <p>Your videos saved in this browser</p>
+            </div>
 
-    <h1>Creator Dashboard</h1>
-    <p style="color:#aaa;margin-top:10px">
-        Welcome to PSTube Studio!
-    </p>
+            <div class="video" style="padding:20px">
+                <h2>👥 Subscribers</h2>
+                <h1>0</h1>
+                <p>Demo count</p>
+            </div>
 
-    <div class="videos" style="margin-top:30px">
-
-        <div class="video" style="padding:20px">
-            <h2>🎬 Videos</h2>
-            <h1>0</h1>
-            <p>Your videos</p>
+            <div class="video" style="padding:20px">
+                <h2>👁 Views</h2>
+                <h1>0</h1>
+                <p>Demo count</p>
+            </div>
         </div>
 
-        <div class="video" style="padding:20px">
-            <h2>👥 Subscribers</h2>
-            <h1>0</h1>
-            <p>Your subscribers</p>
-        </div>
+        <h2 style="margin-top:35px">Your videos</h2>
+        <div id="videoList" class="videos" style="margin-top:20px"></div>
 
-        <div class="video" style="padding:20px">
-            <h2>👁 Views</h2>
-            <h1>0</h1>
-            <p>Total views</p>
-        </div>
+        <h2 style="margin-top:35px">Creator tools</h2>
+        <p style="margin-top:20px">
+            <a href="upload.html" style="color:white">⬆ Add a YouTube video</a>
+        </p>
+        <p style="margin-top:20px">
+            <a href="profile.html" style="color:white">👤 View your profile</a>
+        </p>
+        <p style="margin-top:20px">
+            <a href="index.html" style="color:white">🏠 Back to PSTube</a>
+        </p>
+    </main>
 
-    </div>
+    <script>
+        const videos = JSON.parse(localStorage.getItem("pstubeVideos") || "[]");
+        document.getElementById("videoCount").textContent = videos.length;
 
-    <h2 style="margin-top:35px">Creator tools</h2>
+        const videoList = document.getElementById("videoList");
 
-    <p style="margin-top:20px">
-        <a href="upload.html" style="color:white">
-            ⬆ Upload a video
-        </a>
-    </p>
+        if (videos.length === 0) {
+            videoList.textContent = "No videos added yet.";
+        } else {
+            for (const video of videos) {
+                const card = document.createElement("a");
+                card.className = "video";
+                card.href = `watch.html?v=${encodeURIComponent(video.videoId)}&title=${encodeURIComponent(video.title)}`;
+                card.style.color = "white";
+                card.style.textDecoration = "none";
 
-    <p style="margin-top:20px">
-        <a href="profile.html" style="color:white">
-            👤 View your profile
-        </a>
-    </p>
+                const thumbnail = document.createElement("img");
+                thumbnail.src = `https://img.youtube.com/vi/${encodeURIComponent(video.videoId)}/hqdefault.jpg`;
+                thumbnail.alt = `Thumbnail for ${video.title}`;
 
-    <p style="margin-top:20px">
-        <a href="index.html" style="color:white">
-            🏠 Back to PSTube
-        </a>
-    </p>
+                const heading = document.createElement("h3");
+                heading.textContent = video.title;
 
-</main>
-
+                card.append(thumbnail, heading);
+                videoList.appendChild(card);
+            }
+        }
+    </script>
 </body>
 </html>
