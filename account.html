@@ -7,46 +7,104 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
 <header>
     <div class="logo">▶ PSTube</div>
     <a href="index.html" style="color:white">Home</a>
 </header>
 
-<main style="max-width:450px;margin:50px auto">
-
+<main style="max-width:450px; margin:50px auto">
     <h1>Welcome to PSTube!</h1>
-    <p>Create your account</p>
+    <p id="formHeading">Create your account</p>
 
-    
+    <input id="username" type="text" placeholder="Username"
+        autocomplete="username" style="width:100%; padding:15px; margin-top:12px">
 
-    <input id="username" type="text"
-        placeholder="Username"
-        style="width:100%;padding:15px">
+    <input id="email" type="email" placeholder="Email"
+        autocomplete="email" style="width:100%; padding:15px; margin-top:12px">
 
-    
+    <input id="password" type="password" placeholder="Password"
+        autocomplete="new-password" style="width:100%; padding:15px; margin-top:12px">
 
-    <input id="email" type="email"
-        placeholder="Email"
-        style="width:100%;padding:15px">
-
-    
-
-    <button onclick="alert('Connect a secure authentication service to create your account.')"
-        style="padding:15px;width:100%;cursor:pointer">
+    <button id="submitButton" style="padding:15px; width:100%; margin-top:12px; cursor:pointer">
         Sign Up
     </button>
 
-    
+    <p id="message" role="status" style="margin-top:12px"></p>
 
-    <p>Already have an account?</p>
-
-    <button onclick="alert('Login will be available after authentication setup.')"
-        style="padding:15px;width:100%;cursor:pointer">
-        Login
-    </button>
-
+    <p style="margin-top:20px">
+        <span id="switchText">Already have an account?</span>
+        <button id="switchButton" type="button"
+            style="padding:10px; margin-left:8px; cursor:pointer">
+            Login
+        </button>
+    </p>
 </main>
 
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import {
+        getAuth,
+        createUserWithEmailAndPassword,
+        signInWithEmailAndPassword,
+        updateProfile
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+
+    const firebaseConfig = {
+        apiKey: "YOUR_API_KEY",
+        authDomain: "YOUR_PROJECT.firebaseapp.com",
+        projectId: "YOUR_PROJECT_ID",
+        appId: "YOUR_APP_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    const username = document.getElementById("username");
+    const email = document.getElementById("email");
+    const password = document.getElementById("password");
+    const message = document.getElementById("message");
+    const submitButton = document.getElementById("submitButton");
+    const switchButton = document.getElementById("switchButton");
+    const formHeading = document.getElementById("formHeading");
+    const switchText = document.getElementById("switchText");
+
+    let isLogin = false;
+
+    switchButton.addEventListener("click", () => {
+        isLogin = !isLogin;
+        username.hidden = isLogin;
+        password.autocomplete = isLogin ? "current-password" : "new-password";
+        formHeading.textContent = isLogin ? "Log in to your account" : "Create your account";
+        submitButton.textContent = isLogin ? "Login" : "Sign Up";
+        switchText.textContent = isLogin ? "Need an account?" : "Already have an account?";
+        switchButton.textContent = isLogin ? "Sign Up" : "Login";
+        message.textContent = "";
+    });
+
+    submitButton.addEventListener("click", async () => {
+        message.textContent = "";
+
+        try {
+            if (isLogin) {
+                await signInWithEmailAndPassword(auth, email.value.trim(), password.value);
+                message.textContent = "Logged in successfully.";
+            } else {
+                const name = username.value.trim();
+                if (!name) {
+                    message.textContent = "Please enter a username.";
+                    return;
+                }
+
+                const credential = await createUserWithEmailAndPassword(
+                    auth, email.value.trim(), password.value
+                );
+                await updateProfile(credential.user, { displayName: name });
+                message.textContent = "Account created successfully.";
+            }
+        } catch (error) {
+            message.textContent = error.message;
+        }
+    });
+</script>
 </body>
 </html>
