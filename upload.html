@@ -7,39 +7,75 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <header>
+        <div class="logo">▶ PSTube</div>
+        <a href="index.html" style="color:white">Home</a>
+    </header>
 
-<header>
-    <div class="logo">▶ PSTube</div>
-    <a href="index.html" style="color:white">Home</a>
-</header>
+    <main style="margin:auto; max-width:600px">
+        <h1>Add a YouTube Video</h1>
 
-<main style="margin: auto; max-width:600px">
+        <input id="title" type="text"
+            placeholder="Video title"
+            style="padding:15px; width:100%; box-sizing:border-box">
 
-    <h1>Upload Video</h1>
+        <input id="youtubeUrl" type="url"
+            placeholder="Paste a YouTube video link"
+            style="padding:15px; width:100%; box-sizing:border-box; margin-top:15px">
 
-    
+        <button id="uploadButton" style="padding:15px; cursor:pointer; margin-top:15px">
+            Add Video
+        </button>
 
-    <input id="title" type="text"
-        placeholder="Video title"
-        style="padding:15px; width:100%">
+        <p id="message" style="margin-top:20px"></p>
+    </main>
 
-    
+    <script>
+        function getYouTubeId(value) {
+            try {
+                const url = new URL(value);
+                let id = "";
 
-    <input id="videoFile" type="file"
-        accept="video/*">
+                if (url.hostname === "youtu.be" || url.hostname.endsWith(".youtu.be")) {
+                    id = url.pathname.split("/").filter(Boolean)[0] || "";
+                } else if (url.hostname.includes("youtube.com")) {
+                    if (url.pathname === "/watch") {
+                        id = url.searchParams.get("v") || "";
+                    } else {
+                        const parts = url.pathname.split("/").filter(Boolean);
+                        if (["embed", "shorts", "live"].includes(parts[0])) {
+                            id = parts[1] || "";
+                        }
+                    }
+                }
 
-    
+                return /^[a-zA-Z0-9_-]{11}$/.test(id) ? id : null;
+            } catch {
+                return null;
+            }
+        }
 
-    <button onclick="uploadVideo()"
-        style="padding:15px; cursor:pointer">
-        Upload Video
-    </button>
+        document.getElementById("uploadButton").addEventListener("click", () => {
+            const titleInput = document.getElementById("title");
+            const urlInput = document.getElementById("youtubeUrl");
+            const message = document.getElementById("message");
 
-    <p id="message" style="margin-top:20px"></p>
+            const title = titleInput.value.trim();
+            const videoId = getYouTubeId(urlInput.value.trim());
 
-</main>
+            if (!title || !videoId) {
+                message.textContent = "Enter a title and a valid YouTube video link.";
+                return;
+            }
 
-<script src="script.js"></script>
+            const videos = JSON.parse(localStorage.getItem("pstubeVideos") || "[]");
+            videos.unshift({ title, videoId });
+            localStorage.setItem("pstubeVideos", JSON.stringify(videos));
 
+            message.textContent = "Video added in this browser!";
+            titleInput.value = "";
+            urlInput.value = "";
+        });
+    </script>
 </body>
 </html>
