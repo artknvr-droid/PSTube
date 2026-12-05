@@ -19,6 +19,7 @@ header {
     gap: 25px;
     position: sticky;
     top: 0;
+    z-index: 10;
 }
 
 .logo {
@@ -85,7 +86,7 @@ main {
     padding: 12px;
 }
 
-max-width: 600px {
+@media (max-width: 600px) {
     .sidebar {
         width: 65px;
         padding: 5px;
