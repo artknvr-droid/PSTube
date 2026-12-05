@@ -7,48 +7,50 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <script>
-const params = new URLSearchParams(window.location.search);
-const title = params.get("title");
+    <header>
+        <div class="logo">▶ PSTube</div>
+        <a href="index.html" style="color:white">Home</a>
+    </header>
 
-if (title) {
-    document.getElementById("videoTitle").textContent = title;
-}
-</script>
+    <main style="margin-left:0; max-width:1000px; margin:auto">
+        <div style="position:relative; width:100%; aspect-ratio:16/9; margin-top:25px">
+            <iframe
+                id="youtubePlayer"
+                title="YouTube video player"
+                style="position:absolute; inset:0; width:100%; height:100%; border:0; border-radius:12px"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allowfullscreen>
+            </iframe>
+        </div>
 
-<header>
-    <div class="logo">▶ PSTube</div>
-    <a href="index.html" style="color:white">Home</a>
-</header>
+        <h2 id="videoTitle" style="margin-top:20px">Welcome to PSTube!</h2>
 
-<main style="margin-left:0; max-width:1000px; margin:auto">
+        <p style="color:#aaa; margin-top:10px">
+            Welcome to the PSTube video player.
+        </p>
 
-    <video
-        controls
-        autoplay
-        style="width:100%; border-radius:12px; margin-top:25px"
-        src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4">
-    </video>
+        <button onclick="toggleLike(this, 'video1')">👍 Like</button>
+        <button onclick="toggleSubscribe(this, 'PSTube')">Subscribe</button>
 
-    <h2 style="margin-top:20px">
-        Welcome to PSTube!
-    </h2>
+        <script src="engagement.js"></script>
+        <script>
+            const params = new URLSearchParams(window.location.search);
+            const title = params.get("title");
+            const video = params.get("v") || params.get("video");
 
-    <p style="color:#aaa; margin-top:10px">
-        Welcome to the PSTube video player.
-    </p>
+            if (title) {
+                document.getElementById("videoTitle").textContent = title;
+            }
 
-<button onclick="toggleLike(this, 'video1')">
-    👍 Like
-</button>
-
-<button onclick="toggleSubscribe(this, 'PSTube')">
-    Subscribe
-</button>
-
-<script src="engagement.js"></script>
-
-</main>
-
+            // Use YouTube's video ID, not the entire watch URL.
+            if (video && /^[a-zA-Z0-9_-]{11}$/.test(video)) {
+                document.getElementById("youtubePlayer").src =
+                    `https://www.youtube-nocookie.com/embed/${video}`;
+            } else {
+                document.getElementById("youtubePlayer").remove();
+            }
+        </script>
+    </main>
 </body>
 </html>
